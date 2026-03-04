@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfil del Inversor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a1628;
+    --blue: #005eb8;
+    --lightblue: #00a9e0;
+    --gold: #c9a84c;
+    --cream: #f8f4ef;
+    --gray: #6b7280;
+    --lightgray: #f1f3f5;
+    --success: #1a7a4a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--navy); min-height:100vh; }
+
+  header { background:var(--navy); padding:16px 20px; display:flex; align-items:center; gap:14px; }
+  .logo-box { background:var(--blue); padding:7px 12px; border-radius:4px; }
+  .logo-box span { font-family:'Playfair Display',serif; color:white; font-size:12px; display:block; line-height:1.3; }
+  .logo-box span:first-child { font-style:italic; }
+  .logo-box span:last-child { font-weight:700; letter-spacing:2px; font-size:10px; }
+  .header-title { color:white; font-size:13px; font-weight:300; letter-spacing:1px; opacity:0.8; }
+
+  .container { max-width:700px; margin:0 auto; padding:20px 16px 80px; }
+
+  .intro { background:white; border-radius:14px; padding:24px 20px; margin-bottom:24px; box-shadow:0 2px 16px rgba(0,0,0,0.06); border-left:4px solid var(--blue); }
+  .intro h1 { font-family:'Playfair Display',serif; font-size:1.5rem; color:var(--navy); margin-bottom:12px; line-height:1.3; }
+  .intro p { color:var(--gray); line-height:1.6; font-size:14px; }
+  .intro-tags { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .tag { background:var(--lightblue); color:white; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:500; }
+
+  .progress-bar-wrap { background:#e2e8f0; border-radius:8px; height:6px; margin-bottom:28px; overflow:hidden; }
+  .progress-bar { background:linear-gradient(90deg,var(--blue),var(--lightblue)); height:100%; border-radius:8px; transition:width 0.4s ease; width:0%; }
+
+  .section-header { display:flex; align-items:center; gap:10px; margin-bottom:16px; margin-top:28px; }
+  .section-badge { background:var(--navy); color:white; font-size:11px; font-weight:500; letter-spacing:1px; padding:5px 12px; border-radius:20px; text-transform:uppercase; white-space:nowrap; }
+  .section-line { flex:1; height:1px; background:#dde3ea; }
+
+  .card { background:white; border-radius:14px; padding:22px 18px; margin-bottom:16px; box-shadow:0 2px 12px rgba(0,0,0,0.05); }
+  .question-number { font-size:11px; font-weight:600; color:var(--blue); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; }
+  .question-text { font-size:16px; font-weight:500; color:var(--navy); margin-bottom:18px; line-height:1.4; }
+  .scenario-box { background:var(--lightgray); border-radius:10px; padding:14px 16px; margin-bottom:16px; font-size:14px; color:#444; line-height:1.6; border-left:3px solid var(--gold); }
+  .hint { font-size:12px; color:var(--gray); margin-bottom:14px; }
+
+  .options { display:flex; flex-direction:column; gap:10px; }
+
+  .opt {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:15px 16px;
+    border-radius:10px;
+    border:2px solid #e2e8f0;
+    font-size:14px;
+    color:#374151;
+    background:white;
+    line-height:1.4;
+    cursor:pointer;
+    transition:border-color 0.15s, background 0.15s;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .opt.selected {
+    border-color:var(--blue);
+    background:#eff6ff;
+    color:var(--navy);
+    font-weight:500;
+  }
+  .opt-icon {
+    width:22px; height:22px;
+    border-radius:50%;
+    border:2px solid #cbd5e1;
+    flex-shrink:0;
+    background:white;
+    position:relative;
+    transition:all 0.15s;
+  }
+  .opt-icon.square { border-radius:5px; }
+  .opt.selected .opt-icon {
+    border-color:var(--blue);
+    background:var(--blue);
+  }
+  .opt.selected .opt-icon::after {
+    content:'';
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    width:8px; height:8px;
+    border-radius:50%;
+    background:white;
+  }
+  .opt.selected .opt-icon.square::after {
+    content:'✓';
+    width:auto; height:auto;
+    border-radius:0;
+    font-size:13px;
+    font-weight:700;
+    color:white;
+    background:none;
+  }
+
+  .plan-table { width:100%; border-collapse:collapse; font-size:12px; margin-bottom:18px; display:block; overflow-x:auto; }
+  .plan-table th { background:var(--navy); color:white; padding:9px 12px; text-align:left; font-weight:500; font-size:11px; }
+  .plan-table td { padding:9px 12px; border-bottom:1px solid #e2e8f0; }
+  .plan-table tr:nth-child(even) td { background:#f8fafc; }
+
+  .btn-submit {
+    background:linear-gradient(135deg,var(--blue),var(--lightblue));
+    color:white; border:none; padding:18px 40px;
+    border-radius:50px; font-size:16px; font-weight:600;
+    cursor:pointer; font-family:'DM Sans',sans-serif;
+    display:block; margin:32px auto 0;
+    box-shadow:0 6px 24px rgba(0,94,184,0.3);
+    width:100%; max-width:360px;
+  }
+  .btn-submit:disabled { background:#cbd5e1; cursor:not-allowed; box-shadow:none; }
+
+  .warning-card { background:#fff8e1; border:2px solid var(--gold); border-radius:12px; padding:16px 18px; font-size:14px; color:#7c5a00; margin-top:20px; line-height:1.6; display:none; }
+
+  /* RESULT */
+  .result-card { background:white; border-radius:20px; padding:32px 20px; text-align:center; box-shadow:0 8px 40px rgba(0,0,0,0.1); display:none; }
+  .result-emoji { font-size:56px; margin-bottom:12px; }
+  .result-label { font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--gray); margin-bottom:8px; }
+  .result-profile { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--navy); margin-bottom:18px; }
+  .result-desc { font-size:14px; color:var(--gray); line-height:1.7; margin:0 auto 24px; max-width:480px; }
+  .score-badge { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:10px; background:var(--lightgray); border-radius:12px; padding:12px 20px; margin-bottom:24px; font-size:13px; color:var(--navy); }
+  .score-badge b { color:var(--blue); }
+  .result-stats { display:flex; justify-content:center; gap:24px; flex-wrap:wrap; margin-bottom:28px; }
+  .stat { text-align:center; }
+  .stat-value { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; }
+  .stat-value.good { color:var(--success); }
+  .stat-value.bad { color:#dc2626; }
+  .stat-value.avg { color:var(--blue); }
+  .stat-label { font-size:11px; color:var(--gray); margin-top:4px; text-transform:uppercase; letter-spacing:0.5px; }
+  .allocation-bar { display:flex; border-radius:10px; overflow:hidden; height:28px; margin:16px 0 8px; }
+  .alloc-seg { display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:white; }
+  .alloc-legend { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; font-size:12px; margin-top:10px; }
+  .legend-item { display:flex; align-items:center; gap:5px; color:var(--gray); }
+  .legend-dot { width:10px; height:10px; border-radius:2px; flex-shrink:0; }
+  .btn-retry { background:transparent; border:2px solid var(--blue); color:var(--blue); padding:12px 28px; border-radius:50px; font-size:14px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; margin-top:20px; }
+  .disclaimer { text-align:center; font-size:11px; color:#94a3b8; margin-top:40px; line-height:1.6; border-top:1px solid #e2e8f0; padding-top:20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-box"><span>charles</span><span>SCHWAB</span></div>
+  <div class="header-title">Perfil del Inversor</div>
+</header>
+
+<div class="container">
+  <div id="quiz-section">
+
+    <div class="intro">
+      <h1>Encontrá tu estrategia de inversión ideal</h1>
+      <p>Este cuestionario mide dos factores clave para determinar tu perfil y asociarlo con la estrategia más adecuada para vos.</p>
+      <div class="intro-tags">
+        <span class="tag">⏱ Horizonte Temporal</span>
+        <span class="tag">📊 Tolerancia al Riesgo</span>
+        <span class="tag">~3 minutos</span>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <div class="section-header">
+      <span class="section-badge">Sección 1</span>
+      <span style="font-size:13px;font-weight:500;">Horizonte Temporal</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card">
+      <div class="question-number">Pregunta 1 de 7</div>
+      <div class="question-text">¿Cuándo planeás comenzar a retirar dinero de tus inversiones?</div>
+      <div class="options" data-q="q1" data-type="radio">
+        <div class="opt" data-val="1"><span class="opt-icon"></span>Menos de 3 años</div>
+        <div class="opt" data-val="3"><span class="opt-icon"></span>3 a 5 años</div>
+        <div class="opt" data-val="7"><span class="opt-icon"></span>6 a 10 años</div>
+        <div class="opt" data-val="10"><span class="opt-icon"></span>11 años o más</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question-number">Pregunta 2 de 7</div>
+      <div class="question-text">Una vez que empieces a retirar fondos, ¿en cuánto tiempo planeás gastar todo el dinero?</div>
+      <div class="options" data-q="q2" data-type="radio">
+        <div class="opt" data-val="0"><span class="opt-icon"></span>Menos de 2 años</div>
+        <div class="opt" data-val="1"><span class="opt-icon"></span>2 a 5 años</div>
+        <div class="opt" data-val="4"><span class="opt-icon"></span>6 a 10 años</div>
+        <div class="opt" data-val="8"><span class="opt-icon"></span>11 años o más</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <span class="section-badge">Sección 2</span>
+      <span style="font-size:13px;font-weight:500;">Tolerancia al Riesgo</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card">
+      <div class="question-number">Pregunta 3 de 7</div>
+      <div class="question-text">¿Cómo describirías tu conocimiento sobre inversiones?</div>
+      <div class="options" data-q="q3" data-type="radio">
+        <div class="opt" data-val="0"><span class="opt-icon"></span>Ninguno</div>
+        <div class="opt" data-val="2"><span class="opt-icon"></span>Limitado</div>
+        <div class="opt" data-val="4"><span class="opt-icon"></span>Bueno</div>
+        <div class="opt" data-val="6"><span class="opt-icon"></span>Amplio</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question-number">Pregunta 4 de 7</div>
+      <div class="question-text">¿Qué nivel de riesgo financiero estás dispuesto a asumir al invertir?</div>
+      <div class="options" data-q="q4" data-type="radio">
+        <div class="opt" data-val="0"><span class="opt-icon"></span>Riesgos menores al promedio, esperando rendimientos menores al promedio</div>
+        <div class="opt" data-val="4"><span class="opt-icon"></span>Riesgos promedio, esperando rendimientos promedio</div>
+        <div class="opt" data-val="8"><span class="opt-icon"></span>Riesgos mayores al promedio, esperando rendimientos mayores al promedio</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question-number">Pregunta 5 de 7</div>
+      <div class="question-text">¿Cuáles de estas inversiones tenés actualmente o tuviste en el pasado?</div>
+      <p class="hint">Podés seleccionar más de una opción.</p>
+      <div class="options" data-q="q5" data-type="checkbox">
+        <div class="opt" data-val="0"><span class="opt-icon square"></span>Fondo del mercado monetario o inversiones en efectivo</div>
+        <div class="opt" data-val="3"><span class="opt-icon square"></span>Bonos y/o fondos de bonos</div>
+        <div class="opt" data-val="6"><span class="opt-icon square"></span>Acciones y/o fondos de acciones</div>
+        <div class="opt" data-val="8"><span class="opt-icon square"></span>Valores internacionales y/o fondos internacionales</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question-number">Pregunta 6 de 7</div>
+      <div class="question-text">¿Qué harías ante una caída del mercado?</div>
+      <div class="scenario-box">📉 Imaginá que en los últimos 3 meses el mercado perdió el 25% de su valor. Una acción individual que tenés también perdió el 25%.</div>
+      <div class="options" data-q="q6" data-type="radio">
+        <div class="opt" data-val="0"><span class="opt-icon"></span>Vender todas mis acciones</div>
+        <div class="opt" data-val="2"><span class="opt-icon"></span>Vender algunas de mis acciones</div>
+        <div class="opt" data-val="5"><span class="opt-icon"></span>No hacer nada</div>
+        <div class="opt" data-val="8"><span class="opt-icon"></span>Comprar más acciones</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="question-number">Pregunta 7 de 7</div>
+      <div class="question-text">¿Qué rango de rendimientos anuales es más aceptable para vos?</div>
+      <table class="plan-table">
+        <tr><th>Plan</th><th>Retorno prom.</th><th>Mejor año</th><th>Peor año</th></tr>
+        <tr><td>A</td><td>7,1%</td><td>+22,8%</td><td>-9,5%</td></tr>
+        <tr><td>B</td><td>8,3%</td><td>+27,0%</td><td>-13,3%</td></tr>
+        <tr><td>C</td><td>9,2%</td><td>+30,9%</td><td>-20,9%</td></tr>
+        <tr><td>D</td><td>9,8%</td><td>+34,4%</td><td>-29,5%</td></tr>
+        <tr><td>E</td><td>10,2%</td><td>+39,9%</td><td>-36,0%</td></tr>
+      </table>
+      <div class="options" data-q="q7" data-type="radio">
+        <div class="opt" data-val="0"><span class="opt-icon"></span>Plan A — Retorno promedio 7,1%</div>
+        <div class="opt" data-val="3"><span class="opt-icon"></span>Plan B — Retorno promedio 8,3%</div>
+        <div class="opt" data-val="6"><span class="opt-icon"></span>Plan C — Retorno promedio 9,2%</div>
+        <div class="opt" data-val="8"><span class="opt-icon"></span>Plan D — Retorno promedio 9,8%</div>
+        <div class="opt" data-val="10"><span class="opt-icon"></span>Plan E — Retorno promedio 10,2%</div>
+      </div>
+    </div>
+
+    <div class="warning-card" id="shortHorizonWarning">
+      ⚠️ <strong>Horizonte muy corto:</strong> Se sugiere una cartera de bajo riesgo: <strong>40% bonos de corto plazo</strong> y <strong>60% inversiones en efectivo</strong>.
+    </div>
+
+    <button class="btn-submit" id="submitBtn" disabled>Ver mi perfil de inversor →</button>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="result-card" id="resultCard">
+    <div class="result-emoji" id="rEmoji"></div>
+    <div class="result-label">Tu perfil de inversor</div>
+    <div class="result-profile" id="rProfile"></div>
+    <div class="score-badge">Horizonte: <b id="rH">—</b> &nbsp;|&nbsp; Riesgo: <b id="rR">—</b></div>
+    <div class="result-desc" id="rDesc"></div>
+    <div class="result-stats" id="rStats"></div>
+    <div style="max-width:480px;margin:0 auto;">
+      <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:6px;text-align:left;">Asignación sugerida de activos</div>
+      <div class="allocation-bar" id="rBar"></div>
+      <div class="alloc-legend" id="rLegend"></div>
+    </div>
+    <br>
+    <button class="btn-retry" id="retryBtn">↩ Volver a hacer el cuestionario</button>
+  </div>
+
+  <div class="disclaimer">
+    Los datos son hipotéticos y no representan el rendimiento de ninguna inversión particular. El rendimiento pasado no garantiza resultados futuros.<br>
+    Productos de inversión: No son depósito bancario • No están asegurados por la FDIC • Pueden perder valor.<br><br>
+    ©2025 Charles Schwab & Co., Inc. Todos los derechos reservados.
+  </div>
+</div>
+
+<script>
+// State: stores selected values per question
+var state = { q1:null, q2:null, q3:null, q4:null, q5:[], q6:null, q7:null };
+
+function handleOpt(opt) {
+  var group = opt.parentElement;
+  var q = group.getAttribute('data-q');
+  var type = group.getAttribute('data-type');
+  var val = parseInt(opt.getAttribute('data-val'));
+
+  if (type === 'radio') {
+    // Deselect all in group
+    var siblings = group.querySelectorAll('.opt');
+    for (var i = 0; i < siblings.length; i++) {
+      siblings[i].classList.remove('selected');
+    }
+    opt.classList.add('selected');
+    state[q] = val;
+  } else {
+    // Checkbox toggle
+    if (opt.classList.contains('selected')) {
+      opt.classList.remove('selected');
+      var idx = state[q].indexOf(val);
+      if (idx > -1) state[q].splice(idx, 1);
+    } else {
+      opt.classList.add('selected');
+      state[q].push(val);
+    }
+  }
+
+  updateProgress();
+  checkReady();
+}
+
+// Attach both touchend and click — prevent double fire with a flag
+function attachListeners() {
+  var opts = document.querySelectorAll('.opt');
+  for (var i = 0; i < opts.length; i++) {
+    (function(opt) {
+      var tapped = false;
+
+      opt.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        tapped = true;
+        handleOpt(opt);
+        setTimeout(function() { tapped = false; }, 500);
+      }, { passive: false });
+
+      opt.addEventListener('click', function(e) {
+        if (tapped) return;
+        handleOpt(opt);
+      });
+    })(opts[i]);
+  }
+}
+
+function updateProgress() {
+  var filled = 0;
+  if (state.q1 !== null) filled++;
+  if (state.q2 !== null) filled++;
+  if (state.q3 !== null) filled++;
+  if (state.q4 !== null) filled++;
+  if (state.q5.length > 0) filled++;
+  if (state.q6 !== null) filled++;
+  if (state.q7 !== null) filled++;
+  document.getElementById('progressBar').style.width = (filled / 7 * 100) + '%';
+}
+
+function checkReady() {
+  var ready = state.q1 !== null && state.q2 !== null && state.q3 !== null &&
+    state.q4 !== null && state.q5.length > 0 && state.q6 !== null && state.q7 !== null;
+  document.getElementById('submitBtn').disabled = !ready;
+
+  var warn = document.getElementById('shortHorizonWarning');
+  var h = (state.q1 || 0) + (state.q2 || 0);
+  if (state.q1 !== null && state.q2 !== null && h < 3) {
+    warn.style.display = 'block';
+  } else {
+    warn.style.display = 'none';
+  }
+}
+
+function calcular() {
+  var h = state.q1 + state.q2;
+  var q5max = state.q5.length > 0 ? Math.max.apply(null, state.q5) : 0;
+  var r = state.q3 + state.q4 + q5max + state.q6 + state.q7;
+
+  var profiles = [
+    { name:'Conservador', emoji:'🏛️', desc:'Buscás ingresos actuales y estabilidad. El crecimiento no es tu prioridad principal. Preferís preservar el capital frente a la posibilidad de mayores ganancias.', avg:'7,1%', best:'+22,8%', worst:'-9,5%', alloc:[{l:'Large-Cap',p:15,c:'#005eb8'},{l:'Small-Cap',p:5,c:'#00a9e0'},{l:'Renta Fija',p:50,c:'#c9a84c'},{l:'Efectivo',p:30,c:'#94a3b8'}] },
+    { name:'Moderadamente Conservador', emoji:'⚖️', desc:'Buscás estabilidad e ingresos actuales, con un modesto potencial de crecimiento en el valor de tus inversiones.', avg:'8,3%', best:'+27,0%', worst:'-13,3%', alloc:[{l:'Large-Cap',p:25,c:'#005eb8'},{l:'Small-Cap',p:10,c:'#00a9e0'},{l:'Internacional',p:10,c:'#4db6e4'},{l:'Renta Fija',p:50,c:'#c9a84c'},{l:'Efectivo',p:5,c:'#94a3b8'}] },
+    { name:'Moderado', emoji:'📈', desc:'Inversor a largo plazo que no necesita ingresos actuales y quiere algo de potencial de crecimiento. Aceptás cierta volatilidad pero menos que en una cartera 100% en acciones.', avg:'9,2%', best:'+30,9%', worst:'-20,9%', alloc:[{l:'Large-Cap',p:35,c:'#005eb8'},{l:'Small-Cap',p:10,c:'#00a9e0'},{l:'Internacional',p:15,c:'#4db6e4'},{l:'Renta Fija',p:35,c:'#c9a84c'},{l:'Efectivo',p:5,c:'#94a3b8'}] },
+    { name:'Moderadamente Agresivo', emoji:'🚀', desc:'Inversor a largo plazo que busca buen potencial de crecimiento y no necesita ingresos actuales. Aceptás una cantidad considerable de volatilidad.', avg:'9,8%', best:'+34,4%', worst:'-29,5%', alloc:[{l:'Large-Cap',p:45,c:'#005eb8'},{l:'Small-Cap',p:15,c:'#00a9e0'},{l:'Internacional',p:20,c:'#4db6e4'},{l:'Renta Fija',p:15,c:'#c9a84c'},{l:'Efectivo',p:5,c:'#94a3b8'}] },
+    { name:'Agresivo', emoji:'⚡', desc:'Inversor a largo plazo que busca alto potencial de crecimiento. Aceptás volatilidad sustancial a cambio de potencialmente altos retornos a largo plazo.', avg:'10,2%', best:'+39,9%', worst:'-36,0%', alloc:[{l:'Large-Cap',p:50,c:'#005eb8'},{l:'Small-Cap',p:20,c:'#00a9e0'},{l:'Internacional',p:25,c:'#4db6e4'},{l:'Efectivo',p:5,c:'#94a3b8'}] }
+  ];
+
+  var idx;
+  if (h <= 4) idx = 0;
+  else if (h === 5) idx = r <= 15 ? 0 : r <= 25 ? 1 : 2;
+  else if (h <= 9) idx = r <= 15 ? 1 : r <= 25 ? 2 : 3;
+  else idx = r <= 15 ? 2 : r <= 25 ? 3 : 4;
+
+  var p = profiles[idx];
+  document.getElementById('rEmoji').textContent = p.emoji;
+  document.getElementById('rProfile').textContent = p.name;
+  document.getElementById('rDesc').textContent = p.desc;
+  document.getElementById('rH').textContent = h + ' pts';
+  document.getElementById('rR').textContent = r + ' pts';
+  document.getElementById('rStats').innerHTML =
+    '<div class="stat"><div class="stat-value avg">' + p.avg + '</div><div class="stat-label">Retorno promedio anual</div></div>' +
+    '<div class="stat"><div class="stat-value good">' + p.best + '</div><div class="stat-label">Mejor año histórico</div></div>' +
+    '<div class="stat"><div class="stat-value bad">' + p.worst + '</div><div class="stat-label">Peor año histórico</div></div>';
+
+  var bar = document.getElementById('rBar');
+  var leg = document.getElementById('rLegend');
+  bar.innerHTML = ''; leg.innerHTML = '';
+  for (var i = 0; i < p.alloc.length; i++) {
+    var a = p.alloc[i];
+    bar.innerHTML += '<div class="alloc-seg" style="width:' + a.p + '%;background:' + a.c + ';">' + a.p + '%</div>';
+    leg.innerHTML += '<div class="legend-item"><div class="legend-dot" style="background:' + a.c + '"></div>' + a.l + ' ' + a.p + '%</div>';
+  }
+
+  document.getElementById('quiz-section').style.display = 'none';
+  document.getElementById('resultCard').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function reiniciar() {
+  state = { q1:null, q2:null, q3:null, q4:null, q5:[], q6:null, q7:null };
+  var opts = document.querySelectorAll('.opt');
+  for (var i = 0; i < opts.length; i++) opts[i].classList.remove('selected');
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('shortHorizonWarning').style.display = 'none';
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+// Init
+attachListeners();
+document.getElementById('submitBtn').addEventListener('click', calcular);
+document.getElementById('retryBtn').addEventListener('click', reiniciar);
+</script>
+</body>
+</html>
